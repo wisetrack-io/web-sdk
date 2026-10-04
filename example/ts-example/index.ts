@@ -1,5 +1,4 @@
 import {
-  ResourceWrapper,
   WiseTrack,
   WTEvent,
   WTInitialConfig,
@@ -148,8 +147,6 @@ createCustomEventBtn.addEventListener("click", async (e) => {
     default:
       return;
   }
-
-  console.log(customEvent);
   await WiseTrack.instance.trackEvent(customEvent);
 });
 

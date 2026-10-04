@@ -1,10 +1,28 @@
 # Changelog
 
+## [2.3.0] - 2026-09-30
+
+### Changed
+
+- **Deep Links**: A deep link received before `setOnDeeplinkListener` is called is now held and delivered when the listener is set, so the listener can be registered after `init()`. `setOnDeeplinkListener(null)` removes the listener
+- **Authentication**: Failed authentication is now retried automatically in the background
+- **Network Handling**: Better timeout, retry and rate-limit handling for more stable delivery
+
+### Fixed
+
+- **Logging**: Log level `NONE` now fully disables SDK logs, and debug logs no longer expose internal details
+- **CDN Build**: The CDN bundle no longer interferes with the host page console
+- **Browser Compatibility**: Added a fallback for browsers without `crypto.randomUUID`
+- **Busy Pages**: Fixed requests that could fail on pages sending many events
+- **Deep Links**: The same deep link URL is no longer delivered again on later URL changes
+- **Deep Links**: `deeplinkEnabled: false` is now reported to the server; it was always sent as `true`
+- **Deep Links**: An error thrown by the deep link listener is logged and no longer breaks the SDK
+
 ## [2.2.1] - 2026-05-23
 
-### Added
+### Fixed
 
-- **Screen Tracking**: Add User Journey Screen Tracking feature
+- **Session Tracking**: Fix session tracking issues
 
 ## [2.1.3] - 2026-04-21
 

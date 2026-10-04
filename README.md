@@ -661,10 +661,12 @@ WiseTrack SDK provides comprehensive deep link tracking and handling capabilitie
 
 ### Listening to Deep Links
 
-Set a callback listener to receive deep link events:
+Set a callback listener to receive deep link events. It receives the URL that opened the page (when it is wisetrack link) and a deferred deep link resolved after install.
+
+You can set the listener and Each link is delivered once per page load. The SDK keeps one listener: a new call replaces the previous one, and `setOnDeeplinkListener(null)` removes it.
 
 ```typescript
-import { DeeplinkHandler } from "wisetrack";
+import { WiseTrack } from "wisetrack";
 
 WiseTrack.instance.setOnDeeplinkListener((uri: string, isDeferred: boolean) => {
   console.log("Deep link received:", uri);
@@ -686,7 +688,7 @@ WiseTrack.instance.setOnDeeplinkListener((uri: string, isDeferred: boolean) => {
 
 ### Getting Deep Links
 
-Retrieve the last recorded deep link or deferred deep link:
+Retrieve the last recorded deep link or deferred deep link. Both values are kept in storage across page loads, so they do not tell you that the current page was opened by a deep link. To react to a link, use the listener above.
 
 ```typescript
 // Get the last recorded deep link
@@ -800,14 +802,16 @@ export class AppComponent implements OnInit {
 This package includes TypeScript definitions out of the box. No need to install additional `@types` packages.
 
 ```typescript
-import type { WTInitialConfig, WTEventData } from "wisetrack";
+import type { WTInitialConfig, WTParam } from "wisetrack";
 
 const config: WTInitialConfig = {
   appToken: "YOUR_APP_TOKEN",
   clientSecret: "YOUR_CLIENT_SECRET",
   appVersion: "1.0.0",
-  appFrameWork: "TypeScript App",
+  appFrameWork: "native",
 };
+
+const eventParams: Record<string, WTParam> = { plan: "pro", seats: 3 };
 ```
 
 ---
@@ -829,4 +833,4 @@ See [CHANGELOG.md](CHANGELOG.md) for a list of changes.
 
 ## 📝 License
 
-MIT © [WiseTrack](https://wisetrack.io)
+Proprietary © [WiseTrack](https://wisetrack.io). All rights reserved. See [LICENSE](LICENSE) for the terms of use.

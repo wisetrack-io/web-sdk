@@ -7,7 +7,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-import { ResourceWrapper, WiseTrack, WTEvent, WTLogger, WTLogLevel, } from "wisetrack"; // "../../dist/";
+import { WiseTrack, WTEvent, WTLogger, WTLogLevel, } from "wisetrack"; // "../../dist/";
 const logLevelField = document.getElementById("log-level");
 const appTokenField = document.getElementById("app-token");
 const clientSecretField = document.getElementById("client-secret");
@@ -110,7 +110,6 @@ createCustomEventBtn.addEventListener("click", (e) => __awaiter(void 0, void 0, 
         default:
             return;
     }
-    console.log(customEvent);
     yield WiseTrack.instance.trackEvent(customEvent);
 }));
 setFcmTokenBtn.addEventListener("click", (e) => __awaiter(void 0, void 0, void 0, function* () {

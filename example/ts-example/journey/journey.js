@@ -8,7 +8,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 var _a, _b, _c;
-import { ResourceWrapper, WiseTrack, WTLogger, WTLogLevel, } from "wisetrack";
+import { WiseTrack, WTLogger, WTLogLevel, } from "wisetrack";
 // ── SDK init ──────────────────────────────────────────────────────────────────
 const initBtn = document.getElementById("init-sdk-btn");
 const stopBtn = document.getElementById("stop-sdk-btn");

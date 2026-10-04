@@ -1,21 +1,53 @@
-MIT License
+WiseTrack Web SDK - Proprietary License
 
-Copyright (c) 2025 WiseTrack (https://wisetrack.io)
+Copyright (c) 2025-2026 WiseTrack (https://wisetrack.io). All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software and its associated files (the "Software") are the proprietary and
+confidential property of WiseTrack. The Software is licensed, not sold.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Grant of use
+   Subject to your compliance with this License and with any agreement you have
+   entered into with WiseTrack, WiseTrack grants you a limited, non-exclusive,
+   non-transferable, non-sublicensable, revocable license to install the Software
+   and to include it, unmodified, in your web applications, solely for the purpose
+   of integrating those applications with the WiseTrack services.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. Restrictions
+   Except as expressly permitted in section 1, or to the extent that applicable law
+   expressly permits despite this restriction, you may not:
+   a) copy, modify, adapt, translate, or create derivative works of the Software;
+   b) decompile, disassemble, deobfuscate, reverse engineer, or otherwise attempt
+      to derive the source code, algorithms, or internal structure of the Software;
+   c) distribute, sell, rent, lease, sublicense, or otherwise make the Software
+      available to any third party, other than as part of your web application
+      under section 1;
+   d) use the Software to build a competing product or service, or to access the
+      WiseTrack services in a manner not authorized by WiseTrack;
+   e) remove, alter, or obscure any copyright or proprietary notice in the Software.
+
+3. Ownership
+   WiseTrack and its licensors retain all right, title, and interest, including all
+   intellectual property rights, in and to the Software. No rights are granted
+   other than those expressly stated in this License.
+
+4. Termination
+   This License terminates automatically if you breach any of its terms, or when
+   your agreement with WiseTrack ends. On termination you must stop using the
+   Software and remove it from your applications.
+
+5. Third-party components
+   The Software may include third-party components that are licensed under their
+   own terms. Those terms govern your use of the respective components.
+
+6. Disclaimer of warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+   FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+7. Limitation of liability
+   IN NO EVENT SHALL WISETRACK OR ITS LICENSORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+   THE SOFTWARE.
+
+For licensing inquiries, contact WiseTrack at https://wisetrack.io.

@@ -1,5 +1,4 @@
 import {
-  ResourceWrapper,
   WiseTrack,
   WTInitialConfig,
   WTLogger,
