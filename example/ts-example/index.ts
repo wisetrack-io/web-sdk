@@ -34,6 +34,7 @@ initBtn.addEventListener("click", async (e) => {
   const clientSecret = clientSecretField.value;
   const logLevel = logLevelField.value as WTLogLevel;
 
+
   const initialConfig: WTInitialConfig = {
     appToken: appToken,
     clientSecret: clientSecret,

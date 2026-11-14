@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.4.0] - 2026-11-14
+
+### Added
+
+- Diagnostics support for AI-assisted integration.
+
+### Improved
+
+- More detailed error information from the server.
+- Documentation updates.
+
+## [2.3.3] - 2026-10-19
+
+### Added
+
+- **Plain-object events**: `trackEvent()` also accepts an event as a plain object (`WTEventData`: `{ type, name, params, amount, currency }`), for environments that cannot construct a `WTEvent`, such as Google Tag Manager. This restores what worked before 2.3.0. Numeric string amounts are accepted; a revenue event without a valid numeric amount is rejected with an error log.
+- **String screen patterns**: `excludedScreenPatterns` accepts regex source strings as well as `RegExp`s. Invalid patterns are logged and ignored.
+
+### Fixed
+
+- **`excludedScreenPatterns`**: RegExp patterns were lost when the initial config was persisted (serialized to `{}`), making screen tracking throw `pattern.test is not a function` on every URL change.
+- **`init()` validation**: a missing `appToken`, `clientSecret` or config object (e.g. from JavaScript or Google Tag Manager) threw a `TypeError`; it is now logged like an empty value and initialization is skipped.
+- **Plain-object events**: since 2.3.0, tracking an event that was not created with `WTEvent.defaultEvent()`/`revenueEvent()` threw `event.validate is not a function`.
+
+## [2.3.2] - 2026-10-11
+
+### Added
+
+- **ETH Currency**: Correct `ETH` Currency spelling.
+
+## [2.3.1] - 2026-10-11
+
+### Added
+
+- **App Framework**: Added `wordpress` as a supported `appFrameWork` value
+
 ## [2.3.0] - 2026-09-30
 
 ### Changed

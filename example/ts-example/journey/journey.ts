@@ -13,9 +13,10 @@ const sdkStrip = document.getElementById("sdk-strip") as HTMLDivElement;
 const sdkStripOk = document.getElementById("sdk-strip-ok") as HTMLDivElement;
 
 initBtn.addEventListener("click", async () => {
+
   const config: WTInitialConfig = {
-    appToken: "rMN5ZCwpOzY7",
-    clientSecret: "01965797-1665-8d33-7d09-c7486afbd975",
+    appToken: "APP_TOKEN_HERE",
+    clientSecret: "CLIENT_SECRET_HERE",
     appFrameWork: "native",
     appVersion: "1.0.0",
     logLevel: WTLogLevel.DEBUG,

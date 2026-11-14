@@ -1,8 +1,11 @@
 {
   "name": "wisetrack",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "type": "module",
   "description": "WiseTrack Web SDK",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "WiseTrack",
+  "homepage": "https://github.com/wisetrack-io/web-sdk#readme",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -18,7 +21,26 @@
   ],
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "npm run clean && tsc && npm run bundle",
+    "build": "npm run clean && tsc --noEmit && npm run bundle",
+    "build:production": "npm run clean && tsc --noEmit && rollup -c --environment WT_ENV:production",
+    "build:stage": "tsc --noEmit && rollup -c --environment WT_ENV:stage",
+    "build:debug": "tsc --noEmit && rollup -c --environment WT_ENV:debug",
+    "build:local": "tsc --noEmit && rollup -c --environment WT_ENV:local",
+    "bundle": "rollup -c",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run test && npm run build:production && npm run docs",
+    "dev:ts": "vite --config vite.config.ts",
+    "dev:ts:local": "npm run build:local && WT_ENV=local vite --config vite.config.ts",
+    "dev:ts:debug": "npm run build:debug && WT_ENV=debug vite --config vite.config.ts",
+    "dev:ts:stage": "npm run build:stage && WT_ENV=stage vite --config vite.config.ts",
+    "dev:js": "vite --config vite.js.config.ts",
+    "dev:js:debug": "npm run build:debug && WT_ENV=debug vite --config vite.js.config.ts",
+    "dev:js:stage": "npm run build:stage && WT_ENV=stage vite --config vite.js.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage",
+    "docs": "typedoc src --out docs"
   },
   "exports": {
     ".": {
@@ -35,13 +57,10 @@
     "web-sdk",
     "typescript"
   ],
-  "author": "Mostafa Movahhed",
-  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wisetrack-io/web-sdk.git"
   },
-  "homepage": "https://github.com/wisetrack-io/web-sdk#readme",
   "bugs": {
     "url": "https://github.com/wisetrack-io/web-sdk/issues"
   },

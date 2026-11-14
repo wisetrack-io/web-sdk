@@ -39,7 +39,7 @@ pnpm add wisetrack
 <script src="https://cdn.jsdelivr.net/npm/wisetrack/dist/cdn/sdk.bundle.min.js"></script>
 
 <!-- Specific version -->
-<script src="https://cdn.jsdelivr.net/npm/wisetrack@2.0.0/dist/cdn/sdk.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/wisetrack@2.4.0/dist/cdn/sdk.bundle.min.js"></script>
 ```
 
 ### Alternative CDNs
@@ -64,7 +64,7 @@ await WiseTrack.instance.init({
   appToken: "YOUR_APP_TOKEN",
   clientSecret: "YOUR_CLIENT_SECRET",
   appVersion: "1.0.0",
-  appFrameWork: "Next.js",
+  appFrameWork: "react",
   userEnvironment: WTUserEnvironment.SANDBOX,
   logLevel: WTLogLevel.DEBUG,
 });
@@ -81,13 +81,12 @@ await WiseTrack.instance.startTracking();
 #### 3. Track Event
 
 ```typescript
-import { WTEvent } from "wisetrack";
+import { WTEvent, RevenueCurrency } from "wisetrack";
 
-// Default Event
+// Default Event (parameters go in the second argument; there is no addParam)
 const signupEvent = WTEvent.defaultEvent("signup", {
   method: "Google",
 });
-signupEvent.addParam("method", "Google");
 await WiseTrack.instance.trackEvent(signupEvent);
 
 // Revenue Event
@@ -102,7 +101,7 @@ const purchase = WTEvent.revenueEvent(
 await WiseTrack.instance.trackEvent(purchase);
 ```
 
-**Note:** Event parameter keys and values have a maximum limit of 50 characters.
+**Note:** Event and screen names are limited to 50 / 150 characters, parameter keys to 50 and parameter values to 100 characters.
 
 ### For CDN usage (Direct Browser)
 
@@ -140,6 +139,14 @@ await WiseTrack.instance.trackEvent(purchase);
         },
       );
       WiseTrackSDK.WiseTrack.instance.trackEvent(purchaseEvent);
+
+      // Plain-object events work too
+      WiseTrackSDK.WiseTrack.instance.trackEvent({
+        type: "revenue",
+        name: "buy-plan-one",
+        amount: 100.0,
+        currency: "USD",
+      });
     </script>
   </body>
 </html>
@@ -184,11 +191,28 @@ workbox.routing.registerRoute(
 | `startTrackerAutomatically` | ❌       | `true`       | Whether to start tracking automatically                                 |
 | `customDeviceId`            | ❌       | `auto`       | Provide your own device ID                                              |
 | `defaultTracker`            | ❌       | -            | Optional tracker name                                                   |
-| `logLevel`                  | ❌       | `INFO`       | Logging level (`WTLogLevel.DEBUG` / `INFO` / `WARN` / `ERROR`)          |
+| `logLevel`                  | ❌       | `WARN`       | Logging level (`WTLogLevel.DEBUG` / `INFO` / `WARN` / `ERROR`)          |
 | `deeplinkEnabled`           | ❌       | `true`       | Whether to enable deep link tracking and handling                       |
 | `screenTrackingConfig`      | ❌       | `{}`         | Auto screen tracking options (see [Screen Tracking](#-screen-tracking)) |
+| `agentDiagnostics`          | ❌       | `false`      | Diagnostics for AI coding agents; works only with `SANDBOX` ([details](#-diagnostics-for-ai-coding-agents)) |
 
 ---
+
+## 🤖 Diagnostics for AI Coding Agents
+
+Set `agentDiagnostics: true` together with `userEnvironment: WTUserEnvironment.SANDBOX` while an AI
+coding agent (Claude Code, Codex, Cursor, ...) integrates or debugs the SDK. The SDK then prints one
+line per step with `console.info`, independent of `logLevel`:
+
+```text
+[WT-AGENT] {"v":1,"type":"http","seq":2,"endpoint":"config","outcome":"http_error","status":400,"error_code":1005,...}
+```
+
+The lines cover init, every `/config` and `/auth` answer with the server's `error_code` and
+`error_details`, queued requests (enqueued, delivered, retried, deferred, dropped) and calls the SDK
+rejected. The WiseTrack MCP server reads them (`wisetrack_diagnose`). They never contain the client
+secret, tokens, advertising ids or parameter values. In `PRODUCTION` the flag only prints one
+`diagnostics_disabled` line. **Remove it before release.**
 
 ## 📺 Screen Tracking
 
@@ -206,7 +230,7 @@ await WiseTrack.instance.init({
   appToken: "YOUR_APP_TOKEN",
   clientSecret: "YOUR_CLIENT_SECRET",
   appVersion: "1.0.0",
-  appFrameWork: "React",
+  appFrameWork: "react",
   // screenTrackingConfig omitted → all auto tracking enabled
 });
 ```
@@ -216,9 +240,9 @@ await WiseTrack.instance.init({
 | Key                      | Default | Description                                                                                            |
 | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------ |
 | `autoTrackScreens`       | `true`  | Auto‑track URL changes (history API + hashchange + initial load).                                      |
-| `autoTrackDialogs`       | `true`  | Auto‑track native `<dialog>` opens (`show()` / `showModal()`) as `modal`.                              |
+| `autoTrackDialogs`       | `true`  | Auto‑track native `<dialog>` opens (`show()` / `showModal()`) as `dialog`.                              |
 | `excludedScreenPaths`    | `[]`    | Exact paths or path prefixes (matched as `path === ep \|\| path.startsWith(ep + "/")`) to skip.       |
-| `excludedScreenPatterns` | `[]`    | RegExp patterns matched against `url.pathname` to skip.                                                |
+| `excludedScreenPatterns` | `[]`    | RegExps or regex source strings matched against `url.pathname` to skip. Invalid ones are ignored.      |
 | `sensitiveQueryParams`   | `[]`    | Query keys stripped from screen URL/params (merged with built‑in blocklist).                           |
 | `deduplicationWindowMs`  | `100`   | Window in ms to dedupe identical screen URLs.                                                          |
 ### Manual Tracking
@@ -239,11 +263,11 @@ await WiseTrack.instance.trackScreen({
 });
 ```
 
-`WTScreenType` values: `other` (manual/default), `page` (URL navigation), `router` (framework router), `iframe`, `dialog`.
+`WTScreenType` values: `other` (manual/default), `page` (URL or router navigation), `webview`, `bottom_sheet`, `dialog`.
 
 ### Customizing Auto‑Tracked Screens
 
-Use `addScreenDataProvider` to map URL patterns to custom screen data. Call it after `init()`. The callback receives the full `URL` object and the `RegExpExecArray` — use capture groups to extract dynamic segments (IDs, slugs, etc.). Patterns are tested in insertion order; first match wins. Return `null`/`undefined` to keep all defaults.
+Use `addScreenDataProvider` to map URL patterns to custom screen data. Register it before `init()` so the first page view uses it too. The callback receives the full `URL` object and the `RegExpExecArray` — use capture groups to extract dynamic segments (IDs, slugs, etc.). Patterns are tested in insertion order; first match wins. Return `null`/`undefined` to keep all defaults.
 
 ```typescript
 import { WiseTrack } from "wisetrack";
@@ -284,13 +308,13 @@ WiseTrack.instance.addScreenDataProvider(
 ```typescript
 screenTrackingConfig: {
   excludedScreenPaths: ["/admin", "/internal"],          // exact or prefix (with "/")
-  excludedScreenPatterns: [/^\/debug(\/|$)/, /\/health/], // regex on pathname
+  excludedScreenPatterns: [/^\/debug(\/|$)/, "/health"], // RegExp or regex source string, on pathname
 },
 ```
 
 ### Native `<dialog>` Auto‑Tracking
 
-The SDK patches `HTMLDialogElement.prototype.show` / `showModal` and emits a screen with `type: "modal"`. The dialog's `id`, `aria-labelledby`, or `aria-label` is used to derive `name` and `displayName`.
+The SDK patches `HTMLDialogElement.prototype.show` / `showModal` and emits a screen with `type: "dialog"`. The dialog's `id`, `aria-labelledby`, or `aria-label` is used to derive `name` and `displayName`.
 
 ```html
 <!-- Tracked: name = "dialog:checkout-confirm" -->
@@ -307,7 +331,7 @@ To disable dialog tracking entirely:
 
 ```typescript
 screenTrackingConfig: {
-  autoTrackDialogs: false;
+  autoTrackDialogs: false,
 }
 ```
 
@@ -375,7 +399,7 @@ useEffect(() => {
     appToken: "...",
     clientSecret: "...",
     appVersion: "1.0.0",
-    appFrameWork: "React",
+    appFrameWork: "react",
   });
 }, []);
 
@@ -393,7 +417,7 @@ useEffect(() => {
 
 ### React + React Router
 
-`pushState` / `replaceState` are patched, so route changes auto‑track. To set `type: "router"` explicitly, track manually on location change and disable URL auto‑tracking.
+`pushState` / `replaceState` are patched, so route changes auto‑track. To set `type: "page"` explicitly, track manually on location change and disable URL auto‑tracking.
 
 ```tsx
 import { useLocation } from "react-router-dom";
@@ -418,8 +442,8 @@ function RouteTracker() {
   const location = useLocation();
   useEffect(() => {
     WiseTrack.instance.trackScreen({
-      name: location.صpathname,
-      type: "router",
+      name: location.pathname,
+      type: "page",
       displayName: document.title,
     });
   }, [location.pathname]);
@@ -447,7 +471,7 @@ export default function RootLayout({
       appToken: "...",
       clientSecret: "...",
       appVersion: "1.0.0",
-      appFrameWork: "Next.js",
+      appFrameWork: "react",
     });
   }, []);
   return (
@@ -476,14 +500,14 @@ export default function App({ Component, pageProps }) {
       appToken: "...",
       clientSecret: "...",
       appVersion: "1.0.0",
-      appFrameWork: "Next.js",
+      appFrameWork: "react",
       screenTrackingConfig: { autoTrackScreens: false }, // we'll track via router events
     });
 
     const handle = (url: string) => {
       WiseTrack.instance.trackScreen({
         name: url,
-        type: "router",
+        type: "page",
         displayName: document.title,
       });
     };
@@ -497,7 +521,7 @@ export default function App({ Component, pageProps }) {
 
 ### Vue 3 + Vue Router
 
-Vue Router uses the History API, so auto‑tracking already works. To set `type: "router"` explicitly, plug into the router and disable URL auto‑tracking.
+Vue Router uses the History API, so auto‑tracking already works. To set `type: "page"` explicitly, plug into the router and disable URL auto‑tracking.
 
 ```ts
 import { createApp } from "vue";
@@ -515,14 +539,14 @@ WiseTrack.instance.init({
   appToken: "...",
   clientSecret: "...",
   appVersion: "1.0.0",
-  appFrameWork: "Vue.js",
+  appFrameWork: "vue",
   screenTrackingConfig: { autoTrackScreens: false },
 });
 
 router.afterEach((to) => {
   WiseTrack.instance.trackScreen({
     name: to.fullPath,
-    type: "router",
+    type: "page",
     displayName: (to.meta?.title as string) ?? document.title,
     params: {
       route_name: String(to.name ?? ""),
@@ -542,7 +566,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     appToken: "...",
     clientSecret: "...",
     appVersion: "1.0.0",
-    appFrameWork: "Nuxt",
+    appFrameWork: "vue",
     screenTrackingConfig: { autoTrackScreens: false },
   });
 
@@ -550,7 +574,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   router.afterEach((to) => {
     WiseTrack.instance.trackScreen({
       name: to.fullPath,
-      type: "router",
+      type: "page",
       displayName: document.title,
     });
   });
@@ -574,7 +598,7 @@ export class AppComponent implements OnInit {
       appToken: "...",
       clientSecret: "...",
       appVersion: "1.0.0",
-      appFrameWork: "Angular",
+      appFrameWork: "angular",
       screenTrackingConfig: { autoTrackScreens: false },
     });
 
@@ -583,7 +607,7 @@ export class AppComponent implements OnInit {
       .subscribe((e: NavigationEnd) => {
         WiseTrack.instance.trackScreen({
           name: e.urlAfterRedirects,
-          type: "router",
+          type: "page",
           displayName: document.title,
         });
       });
@@ -602,7 +626,7 @@ SvelteKit uses the History API, so auto‑tracking covers navigation. For modals
   import { WiseTrack } from "wisetrack";
   onMount(() => {
     WiseTrack.instance.init({
-      appToken: "...", clientSecret: "...", appVersion: "1.0.0", appFrameWork: "SvelteKit",
+      appToken: "...", clientSecret: "...", appVersion: "1.0.0", appFrameWork: "native",
     });
   });
 </script>
@@ -635,12 +659,12 @@ WiseTrack.instance.trackScreen({
 
 ### iFrames
 
-Cross‑origin iframes can't be observed from the parent. Initialize the SDK **inside** the iframe document if you control it, then use `type: "iframe"` for clarity:
+Cross‑origin iframes can't be observed from the parent. Initialize the SDK **inside** the iframe document if you control it, then use `type: "webview"` for clarity:
 
 ```ts
 WiseTrack.instance.trackScreen({
   name: window.location.pathname,
-  type: "iframe",
+  type: "webview",
 });
 ```
 
@@ -713,7 +737,7 @@ await WiseTrack.instance.init({
   appToken: "YOUR_APP_TOKEN",
   clientSecret: "YOUR_CLIENT_SECRET",
   appVersion: "1.0.0",
-  appFrameWork: "Next.js",
+  appFrameWork: "react",
   deeplinkEnabled: false, // Disable deep link tracking
 });
 ```
@@ -744,7 +768,7 @@ export default function App() {
       appToken: "YOUR_APP_TOKEN",
       clientSecret: "YOUR_CLIENT_SECRET",
       appVersion: "1.0.0",
-      appFrameWork: "React",
+      appFrameWork: "react",
       userEnvironment: WTUserEnvironment.PRODUCTION,
     });
   }, []);
@@ -765,7 +789,7 @@ onMounted(() => {
     appToken: "YOUR_APP_TOKEN",
     clientSecret: "YOUR_CLIENT_SECRET",
     appVersion: "1.0.0",
-    appFrameWork: "Vue.js",
+    appFrameWork: "vue",
     userEnvironment: WTUserEnvironment.PRODUCTION,
   });
 });
@@ -788,7 +812,7 @@ export class AppComponent implements OnInit {
       appToken: "YOUR_APP_TOKEN",
       clientSecret: "YOUR_CLIENT_SECRET",
       appVersion: "1.0.0",
-      appFrameWork: "Angular",
+      appFrameWork: "angular",
       userEnvironment: WTUserEnvironment.PRODUCTION,
     });
   }
