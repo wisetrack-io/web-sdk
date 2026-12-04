@@ -39,7 +39,7 @@ pnpm add wisetrack
 <script src="https://cdn.jsdelivr.net/npm/wisetrack/dist/cdn/sdk.bundle.min.js"></script>
 
 <!-- Specific version -->
-<script src="https://cdn.jsdelivr.net/npm/wisetrack@2.4.0/dist/cdn/sdk.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/wisetrack@2.5.0/dist/cdn/sdk.bundle.min.js"></script>
 ```
 
 ### Alternative CDNs

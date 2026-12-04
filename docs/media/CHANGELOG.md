@@ -1,6 +1,12 @@
 # Changelog
 
-## [2.4.0] - unreleased
+## [2.5.0] - 2026-12-04
+
+### Changed
+
+- Isolated sandbox and production data, storage, and queued requests to prevent cross-environment mixing.
+
+## [2.4.0] - 2026-11-14
 
 ### Added
 

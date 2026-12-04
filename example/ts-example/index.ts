@@ -42,6 +42,7 @@ initBtn.addEventListener("click", async (e) => {
     appVersion: "1.0.0",
     logLevel: logLevel ?? WTLogLevel.DEBUG,
     startTrackerAutomatically: true,
+    userEnvironment: "production",
     // trackingWaitingTime: 3,
   };
   WiseTrack.instance.setOnDeeplinkListener((uri, isDeferred) => {
