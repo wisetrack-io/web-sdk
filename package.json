@@ -1,6 +1,6 @@
 {
   "name": "wisetrack",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "type": "module",
   "description": "WiseTrack Web SDK",
   "license": "SEE LICENSE IN LICENSE",

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.5.1] - 2026-12-11
+
+### Changed
+
+- Improved event timestamp accuracy and session tracking when device clocks change or requests are delayed.
+
 ## [2.5.0] - 2026-12-04
 
 ### Changed
